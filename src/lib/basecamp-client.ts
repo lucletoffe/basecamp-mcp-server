@@ -518,6 +518,6 @@ export class BasecampClient {
   }
 
   async deleteScheduleEntry(projectId: string, entryId: string): Promise<void> {
-    await this.client.delete(`/buckets/${projectId}/schedule_entries/${entryId}.json`);
+    await this.client.put(`/buckets/${projectId}/recordings/${entryId}/status/trashed.json`);
   }
 }
