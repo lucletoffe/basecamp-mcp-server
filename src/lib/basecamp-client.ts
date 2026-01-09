@@ -434,4 +434,90 @@ export class BasecampClient {
     const response = await this.client.get(`/buckets/${projectId}/recordings/${recordingId}/events.json`);
     return response.data;
   }
+
+  // Schedule methods
+  async getSchedule(projectId: string): Promise<any> {
+    const project = await this.getProject(projectId);
+    const schedule = project.dock.find(item => item.name === 'schedule');
+
+    if (!schedule) {
+      throw new Error(`No schedule found for project ${projectId}`);
+    }
+
+    return schedule;
+  }
+
+  async getScheduleEntries(projectId: string, scheduleId: string, status = 'active'): Promise<any[]> {
+    const params: any = {};
+    if (status) params.status = status;
+
+    const response = await this.client.get(
+      `/buckets/${projectId}/schedules/${scheduleId}/entries.json`,
+      { params }
+    );
+    return response.data;
+  }
+
+  async getScheduleEntry(projectId: string, entryId: string): Promise<any> {
+    const response = await this.client.get(`/buckets/${projectId}/schedule_entries/${entryId}.json`);
+    return response.data;
+  }
+
+  async createScheduleEntry(
+    projectId: string,
+    scheduleId: string,
+    summary: string,
+    startsAt: string,
+    endsAt: string,
+    description?: string,
+    participantIds?: string[],
+    allDay = false,
+    notify = false
+  ): Promise<any> {
+    const data: any = {
+      summary,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      all_day: allDay,
+    };
+
+    if (description) data.description = description;
+    if (participantIds && participantIds.length > 0) data.participant_ids = participantIds;
+    if (notify) data.notify = notify;
+
+    const response = await this.client.post(
+      `/buckets/${projectId}/schedules/${scheduleId}/entries.json`,
+      data
+    );
+    return response.data;
+  }
+
+  async updateScheduleEntry(
+    projectId: string,
+    entryId: string,
+    summary?: string,
+    startsAt?: string,
+    endsAt?: string,
+    description?: string,
+    participantIds?: string[],
+    allDay?: boolean
+  ): Promise<any> {
+    const data: any = {};
+    if (summary) data.summary = summary;
+    if (startsAt) data.starts_at = startsAt;
+    if (endsAt) data.ends_at = endsAt;
+    if (description !== undefined) data.description = description;
+    if (participantIds) data.participant_ids = participantIds;
+    if (allDay !== undefined) data.all_day = allDay;
+
+    const response = await this.client.put(
+      `/buckets/${projectId}/schedule_entries/${entryId}.json`,
+      data
+    );
+    return response.data;
+  }
+
+  async deleteScheduleEntry(projectId: string, entryId: string): Promise<void> {
+    await this.client.delete(`/buckets/${projectId}/schedule_entries/${entryId}.json`);
+  }
 }

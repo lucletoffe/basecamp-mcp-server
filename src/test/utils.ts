@@ -2,10 +2,10 @@ import { vi } from 'vitest';
 import type { AxiosResponse } from 'axios';
 import type {
     BasecampProject,
-    BasecampTodo,
-    BasecampCardTable,
-    BasecampCard,
-    oAuthTokens,
+    Todo,
+    CardTable,
+    Card,
+    OAuthTokens,
     APIResponse
 } from '../types/basecamp.js';
 
@@ -43,71 +43,57 @@ export const mockBasecampProject = (): BasecampProject => ({
   ]
 });
 
-export const mockBasecampTodo = (): BasecampTodo => ({
+export const mockBasecampTodo = (): Todo => ({
   id: '54321',
-  title: 'Test Todo',
+  content: 'Test Todo',
   description: 'A test todo item',
   completed: false,
   created_at: '2025-01-01T00:00:00Z',
   updated_at: '2025-01-01T00:00:00Z',
-  due_on: null,
+  due_on: '2025-01-15',
   assignees: [],
-  notes: '',
-  url: 'https://3.basecamp.com/12345/buckets/67890/todos/54321',
-  app_url: 'https://3.basecamp.com/12345/buckets/67890/todos/54321',
-  comments_count: 0,
-  parent: {
+  creator: {
+    id: '999',
+    name: 'Test User',
+    email_address: 'test@example.com'
+  },
+  todolist: {
     id: '111',
-    title: 'Test Todolist',
-    type: 'Todolist',
-    url: 'https://3.basecamp.com/12345/buckets/67890/todosets/111',
-    app_url: 'https://3.basecamp.com/12345/buckets/67890/todosets/111'
+    name: 'Test Todolist'
   }
 });
 
-export const mockBasecampCardTable = (): BasecampCardTable => ({
+export const mockBasecampCardTable = (): CardTable => ({
   id: '98765',
-  name: 'card_table',
   title: 'Card Table',
-  type: 'Kanban::Tray',
-  created_at: '2025-01-01T00:00:00Z',
-  updated_at: '2025-01-01T00:00:00Z',
-  url: 'https://3.basecamp.com/12345/buckets/67890/card_tables/98765',
-  app_url: 'https://3.basecamp.com/12345/buckets/67890/card_tables/98765',
-  columns: [],
-  lists: []
+  lists: [],
+  status: 'active'
 });
 
-export const mockBasecampCard = (): BasecampCard => ({
+export const mockBasecampCard = (): Card => ({
   id: '13579',
   title: 'Test Card',
   content: 'Test card content',
+  position: 1,
+  completed: false,
   created_at: '2025-01-01T00:00:00Z',
   updated_at: '2025-01-01T00:00:00Z',
-  url: 'https://3.basecamp.com/12345/buckets/67890/cards/13579',
-  app_url: 'https://3.basecamp.com/12345/buckets/67890/cards/13579',
-  status: 'active',
-  due_on: null,
+  due_on: '2025-01-15',
   assignees: [],
-  comments_count: 0,
-  steps: [],
-  parent: {
-    id: '98765',
-    title: 'Card Table',
-    type: 'Kanban::Tray',
-    url: 'https://3.basecamp.com/12345/buckets/67890/card_tables/98765',
-    app_url: 'https://3.basecamp.com/12345/buckets/67890/card_tables/98765'
-  }
+  creator: {
+    id: '999',
+    name: 'Test User',
+    email_address: 'test@example.com'
+  },
+  steps: []
 });
 
-export const mockOAuthToken = (): oAuthTokens => ({
-  access_token: 'test_access_token_123',
-  token_type: 'Bearer',
-  expires_in: 7200,
-  refresh_token: 'test_refresh_token_456',
-  scope: 'read write',
-  created_at: Date.now(),
-  account_id: '12345'
+export const mockOAuthToken = (): OAuthTokens => ({
+  accessToken: 'test_access_token_123',
+  refreshToken: 'test_refresh_token_456',
+  accountId: '12345',
+  expiresAt: '2025-12-31T23:59:59Z',
+  updatedAt: '2025-01-01T00:00:00Z'
 });
 
 /**
@@ -198,14 +184,14 @@ export const mockHttpServer = () => {
       const handler = handlers[`${method.toUpperCase()}:${path}`];
       if (handler) {
         const mockReq = { query, body };
-        const mockRes: APIResponse = {
+        const mockRes: any = {
           redirect: vi.fn(),
           send: vi.fn(),
           json: vi.fn(),
           status: vi.fn(() => mockRes)
         };
         handler(mockReq, mockRes);
-        return mockRes;
+        return mockRes as APIResponse;
       }
       throw new Error(`No handler for ${method} ${path}`);
     }

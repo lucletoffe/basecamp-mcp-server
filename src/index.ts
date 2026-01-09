@@ -535,6 +535,93 @@ class BasecampMCPServer {
               required: ['project_id', 'question_id'],
             },
           },
+
+          // Schedule tools
+          {
+            name: 'get_schedule',
+            description: 'Get the schedule for a project',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                project_id: { type: 'string', description: 'The project ID' },
+              },
+              required: ['project_id'],
+            },
+          },
+          {
+            name: 'get_schedule_entries',
+            description: 'Get schedule entries (calendar events) for a project',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                project_id: { type: 'string', description: 'The project ID' },
+                schedule_id: { type: 'string', description: 'The schedule ID' },
+                status: { type: 'string', description: 'Filter by status: active, archived, or trashed (default: active)' },
+              },
+              required: ['project_id', 'schedule_id'],
+            },
+          },
+          {
+            name: 'get_schedule_entry',
+            description: 'Get a specific schedule entry (calendar event)',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                project_id: { type: 'string', description: 'The project ID' },
+                entry_id: { type: 'string', description: 'The schedule entry ID' },
+              },
+              required: ['project_id', 'entry_id'],
+            },
+          },
+          {
+            name: 'create_schedule_entry',
+            description: 'Create a new schedule entry (calendar event)',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                project_id: { type: 'string', description: 'The project ID' },
+                schedule_id: { type: 'string', description: 'The schedule ID' },
+                summary: { type: 'string', description: 'Event title/summary' },
+                starts_at: { type: 'string', description: 'Start date-time in ISO 8601 format (e.g., 2026-01-15T10:00:00Z)' },
+                ends_at: { type: 'string', description: 'End date-time in ISO 8601 format (e.g., 2026-01-15T11:00:00Z)' },
+                description: { type: 'string', description: 'Optional event description' },
+                participant_ids: { type: 'array', items: { type: 'string' }, description: 'Array of person IDs to invite' },
+                all_day: { type: 'boolean', description: 'Whether this is an all-day event (default: false)' },
+                notify: { type: 'boolean', description: 'Whether to notify participants (default: false)' },
+              },
+              required: ['project_id', 'schedule_id', 'summary', 'starts_at', 'ends_at'],
+            },
+          },
+          {
+            name: 'update_schedule_entry',
+            description: 'Update an existing schedule entry (calendar event)',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                project_id: { type: 'string', description: 'The project ID' },
+                entry_id: { type: 'string', description: 'The schedule entry ID' },
+                summary: { type: 'string', description: 'New event title/summary' },
+                starts_at: { type: 'string', description: 'New start date-time in ISO 8601 format' },
+                ends_at: { type: 'string', description: 'New end date-time in ISO 8601 format' },
+                description: { type: 'string', description: 'New event description' },
+                participant_ids: { type: 'array', items: { type: 'string' }, description: 'New array of person IDs' },
+                all_day: { type: 'boolean', description: 'Whether this is an all-day event' },
+              },
+              required: ['project_id', 'entry_id'],
+            },
+          },
+          {
+            name: 'delete_schedule_entry',
+            description: 'Delete a schedule entry (calendar event)',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                project_id: { type: 'string', description: 'The project ID' },
+                entry_id: { type: 'string', description: 'The schedule entry ID' },
+              },
+              required: ['project_id', 'entry_id'],
+            },
+          },
         ],
       };
     });
@@ -823,6 +910,110 @@ class BasecampMCPServer {
                   status: 'success',
                   daily_check_ins: checkIns,
                   count: checkIns.length
+                }, null, 2)
+              }]
+            };
+          }
+
+          case 'get_schedule': {
+            const schedule = await client.getSchedule(typedArgs.project_id);
+            return {
+              content: [{
+                type: 'text',
+                text: JSON.stringify({
+                  status: 'success',
+                  schedule
+                }, null, 2)
+              }]
+            };
+          }
+
+          case 'get_schedule_entries': {
+            const entries = await client.getScheduleEntries(
+              typedArgs.project_id,
+              typedArgs.schedule_id,
+              typedArgs.status
+            );
+            return {
+              content: [{
+                type: 'text',
+                text: JSON.stringify({
+                  status: 'success',
+                  schedule_entries: entries,
+                  count: entries.length
+                }, null, 2)
+              }]
+            };
+          }
+
+          case 'get_schedule_entry': {
+            const entry = await client.getScheduleEntry(typedArgs.project_id, typedArgs.entry_id);
+            return {
+              content: [{
+                type: 'text',
+                text: JSON.stringify({
+                  status: 'success',
+                  schedule_entry: entry
+                }, null, 2)
+              }]
+            };
+          }
+
+          case 'create_schedule_entry': {
+            const entry = await client.createScheduleEntry(
+              typedArgs.project_id,
+              typedArgs.schedule_id,
+              typedArgs.summary,
+              typedArgs.starts_at,
+              typedArgs.ends_at,
+              typedArgs.description,
+              typedArgs.participant_ids,
+              typedArgs.all_day || false,
+              typedArgs.notify || false
+            );
+            return {
+              content: [{
+                type: 'text',
+                text: JSON.stringify({
+                  status: 'success',
+                  schedule_entry: entry,
+                  message: `Schedule entry '${typedArgs.summary}' created successfully`
+                }, null, 2)
+              }]
+            };
+          }
+
+          case 'update_schedule_entry': {
+            const entry = await client.updateScheduleEntry(
+              typedArgs.project_id,
+              typedArgs.entry_id,
+              typedArgs.summary,
+              typedArgs.starts_at,
+              typedArgs.ends_at,
+              typedArgs.description,
+              typedArgs.participant_ids,
+              typedArgs.all_day
+            );
+            return {
+              content: [{
+                type: 'text',
+                text: JSON.stringify({
+                  status: 'success',
+                  schedule_entry: entry,
+                  message: 'Schedule entry updated successfully'
+                }, null, 2)
+              }]
+            };
+          }
+
+          case 'delete_schedule_entry': {
+            await client.deleteScheduleEntry(typedArgs.project_id, typedArgs.entry_id);
+            return {
+              content: [{
+                type: 'text',
+                text: JSON.stringify({
+                  status: 'success',
+                  message: 'Schedule entry deleted successfully'
                 }, null, 2)
               }]
             };

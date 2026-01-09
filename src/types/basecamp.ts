@@ -190,6 +190,34 @@ export interface QuestionAnswer {
   creator: Person;
 }
 
+export interface Schedule {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  url: string;
+  app_url: string;
+  bucket: {
+    id: string;
+    name: string;
+    type: string;
+  };
+}
+
+export interface ScheduleEntry {
+  id: string;
+  summary: string;
+  description?: string;
+  starts_at: string;
+  ends_at: string;
+  all_day: boolean;
+  created_at: string;
+  updated_at: string;
+  creator: Person;
+  participants?: Person[];
+  app_url: string;
+}
+
 export interface SearchResults {
   projects?: BasecampProject[];
   todos?: Todo[];
