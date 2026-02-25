@@ -1,0 +1,7 @@
+{
+  "project": "Pilotage",
+  "tasks_dir": "~/Obsidian/Expanse/Efforts/Tasks",
+  "token_file": "../oauth_tokens.json",
+  "dry_run": false,
+  "verbose": false
+}
